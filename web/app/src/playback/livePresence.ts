@@ -34,6 +34,9 @@ function installId(): string {
 export function startLivePresence(): () => void {
   const server = config.partyServerUrl.replace(/\/+$/, '');
   if (!server) return () => {};
+  if (typeof window !== 'undefined' && (window as { isRessoDesktop?: boolean }).isRessoDesktop && server.includes('listen.resso.app')) {
+    return () => {};
+  }
   const endpoint = `${server}/api/presence`;
   const id = installId();
   let intervalSec = DEFAULT_INTERVAL_SEC;

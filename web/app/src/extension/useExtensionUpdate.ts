@@ -45,10 +45,12 @@ async function fetchPublished(): Promise<PublishedExtension | null> {
  * reloads the extension.
  */
 export function usePublishedExtension(): PublishedExtension | null {
+  const isDesktop = typeof window !== 'undefined' && !!(window as { isRessoDesktop?: boolean }).isRessoDesktop;
   return (
     useQuery({
       queryKey: ['extension', 'published'],
       queryFn: fetchPublished,
+      enabled: !isDesktop,
       staleTime: 60_000,
       refetchInterval: 5 * 60_000,
       refetchOnWindowFocus: true,

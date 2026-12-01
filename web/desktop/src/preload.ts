@@ -18,10 +18,10 @@ window.addEventListener('message', async (event) => {
         id,
         ok: true,
         result: {
-          version: '2.1.0',
+          version: '2.1.1',
           protocol: 1,
           browser: 'chromium',
-          capabilities: ['yt', 'yt.auth', 'yt.stats', 'lyrics', 'spotify', 'discord'],
+          capabilities: ['yt', 'yt.auth', 'yt.stats', 'addon', 'lyrics', 'spotify', 'discord'],
         },
       },
       '*',
@@ -60,25 +60,44 @@ window.addEventListener('message', async (event) => {
   }
 });
 
-// Handle media controls from main process
+// Forward push events (yt.authState, spotify.authState, discord.state) from main process
+ipcRenderer.on('bridge:event', (_event, payload) => {
+  window.postMessage(
+    {
+      channel: 'Resso-bridge',
+      direction: 'event',
+      payload,
+    },
+    '*',
+  );
+});
+
+// Handle media controls from main process (tray menu & global keyboard shortcuts)
 ipcRenderer.on('media:toggle', () => {
-  if (navigator.mediaSession && (navigator.mediaSession as any).playbackState) {
-    const event = new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true });
-    window.dispatchEvent(event);
+  const playBtn = document.querySelector('button[aria-label="Play"], button[aria-label="Pause"]') as HTMLButtonElement | null;
+  if (playBtn && !playBtn.disabled) {
+    playBtn.click();
   } else {
-    const playBtn = document.querySelector('button[aria-label="Play"], button[aria-label="Pause"]') as HTMLButtonElement | null;
-    playBtn?.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }));
   }
 });
 
 ipcRenderer.on('media:next', () => {
-  const nextBtn = document.querySelector('button[aria-label="Next"], button[aria-label="Next track"]') as HTMLButtonElement | null;
-  nextBtn?.click();
+  const nextBtn = document.querySelector('button[aria-label="Next"]') as HTMLButtonElement | null;
+  if (nextBtn && !nextBtn.disabled) {
+    nextBtn.click();
+  } else {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true, bubbles: true }));
+  }
 });
 
 ipcRenderer.on('media:prev', () => {
-  const prevBtn = document.querySelector('button[aria-label="Previous"], button[aria-label="Previous track"]') as HTMLButtonElement | null;
-  prevBtn?.click();
+  const prevBtn = document.querySelector('button[aria-label="Previous"]') as HTMLButtonElement | null;
+  if (prevBtn && !prevBtn.disabled) {
+    prevBtn.click();
+  } else {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', ctrlKey: true, bubbles: true }));
+  }
 });
 
 // Expose Desktop API
