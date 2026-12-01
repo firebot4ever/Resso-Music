@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronsUpDown } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
+import { useSetSpotifyConnected, useSpotifyAuth } from '@/extension/useSpotifyAuth';
 import { useRefreshYtAuth, useSelectChannel, useSetConnected, useYtAuth } from '@/extension/useYtAuth';
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
@@ -30,16 +31,60 @@ function Avatar({ src, name, size }: { src: string | null; name: string; size: n
  */
 export function AccountButton() {
   const status = useYtAuth();
+  const spotify = useSpotifyAuth();
   const select = useSelectChannel();
   const connect = useSetConnected();
+  const spotifyConnect = useSetSpotifyConnected();
   const refresh = useRefreshYtAuth();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = useCallback(() => setAnchor(null), []);
+
+  const spotifyUser = spotify.state === 'ready' && spotify.auth.signedIn ? spotify.auth.user : null;
 
   if (status.state !== 'ready') return null;
   const { auth } = status;
 
   if (!auth.browserSignedIn) {
+    if (spotifyUser) {
+      return (
+        <>
+          <button
+            className="flex w-full min-w-0 items-center gap-2 rounded-nav px-1 py-1.5 text-start type-body-reduced text-primary hover:bg-quinary aria-expanded:bg-quinary"
+            aria-haspopup="menu"
+            aria-expanded={anchor !== null}
+            onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
+          >
+            <Avatar src={spotifyUser.avatarUrl} name={spotifyUser.name} size={24} />
+            <span className="min-w-0 flex-1 truncate">{spotifyUser.name}</span>
+            <ChevronsUpDown size={14} strokeWidth={2} className="flex-none text-secondary" />
+          </button>
+          {anchor && (
+            <Menu anchor={anchor} placement="above-start" onClose={close} label="Spotify Account">
+              <MenuHeader>Signed in with Spotify</MenuHeader>
+              <MenuItem
+                onSelect={() => {
+                  close();
+                  window.open(SIGN_IN_URL, '_blank', 'noreferrer');
+                }}
+                trailing={<ArrowUpRight size={13} />}
+              >
+                Sign in to YouTube Music
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem
+                destructive
+                onSelect={() => {
+                  close();
+                  spotifyConnect.mutate(false);
+                }}
+              >
+                Disconnect Spotify
+              </MenuItem>
+            </Menu>
+          )}
+        </>
+      );
+    }
     return (
       <a className={pill} href={SIGN_IN_URL} target="_blank" rel="noreferrer">
         Sign In

@@ -18,7 +18,7 @@ window.addEventListener('message', async (event) => {
         id,
         ok: true,
         result: {
-          version: '2.1.1',
+          version: '2.2.0',
           protocol: 1,
           browser: 'chromium',
           capabilities: ['yt', 'yt.auth', 'yt.stats', 'addon', 'lyrics', 'spotify', 'discord'],

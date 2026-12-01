@@ -86,13 +86,13 @@ jobs:
         generate_release_notes: false
         body: |
           ### What's New:
+          - Full PC Desktop Parity (Windows `.exe` Setup & Portable — no emulator required): Resso logo, Multi-Color Theme Customizer, Spotify Home Screen + Profile Photo sync, Floating Dynamic Island capsule, Sleep Timer, In-App YouTube Music & Spotify Sign-In, Hardware Media Keys, System Tray, and Discord Rich Presence
           - Native Spotify Home Screen: If logged in with Spotify, Home transforms into a full Spotify home view (2-column Quick Access grid, Liked Songs, Made For You mixes with Spotify badge, and Your Playlists)
           - Spotify Profile Photo: Real-time profile photo display in the top bar and account screen with automatic retry fetching
           - Discord Rich Presence: Sleek player card with live timer and track info
-          - Full Multi-Color App Theme Customizer: Choose from Crimson Red, Spotify Green, Neon Purple, Electric Blue, Sunset Orange, Hot Pink, Aqua Teal, Amber Gold, or Material You Dynamic wallpaper theming!
-          - Home Screen Floating Dynamic Island (Camera punch hole & expanded playback controls)
+          - Full Multi-Color App Theme Customizer: Choose from Crimson Red, Spotify Green, Neon Purple, Electric Blue, Sunset Orange, Hot Pink, Aqua Teal, Amber Gold, or Dynamic Artwork / Material You theming!
+          - Home Screen Floating Dynamic Island (expanded playback controls)
           - Permanent Keystore Integration for clean in-app updates
-          - Native Windows PC Desktop Edition (.exe) support!
 
   build-desktop-release:
     runs-on: windows-latest

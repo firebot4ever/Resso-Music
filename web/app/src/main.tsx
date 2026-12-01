@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { queryClient } from '@/lib/queryClient';
 import { routes } from '@/routes';
+import { applyAppTheme, useAppTheme } from '@/state/theme';
 import '@/styles/global.css';
+
+applyAppTheme(useAppTheme.getState());
 
 const router = createBrowserRouter(routes);
 

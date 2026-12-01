@@ -9,9 +9,12 @@ import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useExtension } from '@/extension/useExtension';
 import { isMobileBrowser } from '@/lib/platform';
+import { usePlayer } from '@/state/player';
+import { applyAppTheme, extractVibrantAccent, useAppTheme } from '@/state/theme';
 import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
+import { DynamicIsland } from './DynamicIsland';
 import { MobileTopBar } from './MobileTopBar';
 import { PlayerBar } from './PlayerBar';
 import { SidePanel } from './SidePanel';
@@ -29,6 +32,26 @@ const FullScreenPlayer = lazy(() => import('./FullScreenPlayer').then((m) => ({ 
 export function AppShell() {
   useKeyboardShortcuts();
   useDiscordPresence();
+  const themeMode = useAppTheme((s) => s.themeMode);
+  const accentColor = useAppTheme((s) => s.accentColor);
+  const dynamicHex = useAppTheme((s) => s.dynamicHex);
+  const setDynamicHex = useAppTheme((s) => s.setDynamicHex);
+  const artworkUrl = usePlayer((s) => s.nowPlaying?.artworkUrl ?? null);
+
+  useEffect(() => {
+    applyAppTheme({ themeMode, accentColor, dynamicHex });
+  }, [themeMode, accentColor, dynamicHex]);
+
+  useEffect(() => {
+    if (accentColor !== 'dynamic' || !artworkUrl) return;
+    let active = true;
+    void extractVibrantAccent(artworkUrl).then((hex) => {
+      if (active && hex) setDynamicHex(hex);
+    });
+    return () => {
+      active = false;
+    };
+  }, [accentColor, artworkUrl, setDynamicHex]);
   // Listen Together: pick a party back up after a reload, and keep the player in step with it.
   useEffect(() => {
     resumeSession();
@@ -88,6 +111,7 @@ export function AppShell() {
           </div>
         </main>
         <PlayerBar />
+        <DynamicIsland />
         <SidePanel />
       </div>
       {banner}

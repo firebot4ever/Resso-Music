@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { Shelves, TrackShelf } from '@/components/music/ShelfView';
+import { SpotifyHomeView } from '@/components/music/SpotifyHomeView';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { useHome, useLibrary, useYouTubeReady } from '@/data/music/queries';
 import type { Track } from '@/data/music/types';
+import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
+import { useYtAuth } from '@/extension/useYtAuth';
 import { HomeSkeleton } from '@/skeletons/PageSkeletons';
 import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
+import { useAppTheme } from '@/state/theme';
 
 const RECENT_TITLE = 'Recently Played';
 const RECENT_LIMIT = 20;
@@ -26,6 +30,13 @@ function useRecentlyPlayed(): Track[] {
 /** YouTube Music's home feed, as Apple's Home: shelf after shelf, more as you scroll. */
 export default function HomePage() {
   const { missing } = useYouTubeReady();
+  const yt = useYtAuth();
+  const spotifySignedIn = useSpotifySignedIn();
+  const spotifyHomeMode = useAppTheme((s) => s.spotifyHome);
+  const ytSignedIn = yt.state === 'ready' && yt.auth.signedIn;
+  const showSpotifyHome =
+    spotifySignedIn && (spotifyHomeMode === 'always' || (spotifyHomeMode === 'auto' && !ytSignedIn));
+
   const home = useHome();
   const recent = useRecentlyPlayed();
   const sentinel = useRef<HTMLDivElement>(null);
@@ -44,6 +55,10 @@ export default function HomePage() {
     observer.observe(el);
     return () => observer.disconnect();
   }, [home.hasNextPage, home.isFetchingNextPage, home.isFetchNextPageError, home.fetchNextPage]);
+
+  if (showSpotifyHome) {
+    return <SpotifyHomeView />;
+  }
 
   if (missing) {
     return (

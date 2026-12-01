@@ -82,9 +82,9 @@ export const DEFAULT_DISCORD_OPTIONS: DiscordPresenceOptions = {
   useDetails: false,
   activityName: '',
   button1Text: '',
-  button1Visible: true,
+  button1Visible: false,
   button2Text: '',
-  button2Visible: true,
+  button2Visible: false,
 };
 
 interface DiscordOptionsStore {

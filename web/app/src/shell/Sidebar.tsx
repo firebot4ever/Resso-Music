@@ -186,7 +186,7 @@ export function Sidebar() {
                 <ArrowUpRight size={14} strokeWidth={2} />
               </a>
             ) : (
-              <span className="ps-1 type-callout text-secondary">Desktop v2.1.1</span>
+              <span className="ps-1 type-callout text-secondary">Desktop v2.2.0</span>
             )}
             <PrefetchNavLink to="/settings" className="grid size-7 place-items-center rounded-nav text-secondary hover:bg-quinary hover:text-primary aria-[current=page]:bg-quinary aria-[current=page]:text-primary" aria-label="Settings" title="Settings" onClick={close}>
               <Settings size={17} strokeWidth={1.9} />
